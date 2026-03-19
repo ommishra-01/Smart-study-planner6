@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EdTech AI — Student Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06080f;--panel:#0d1220;--card:#111827;--border:rgba(99,179,255,0.13);
+  --accent:#3b9eff;--accent2:#00e5c3;--accent3:#a855f7;--warn:#f59e0b;--error:#ff5e7a;--success:#22c55e;
+  --text:#e8f0ff;--muted:#7a8fb8;--radius:14px;
+  --fh:'Syne',sans-serif;--fb:'DM Sans',sans-serif;
+}
+html,body{height:100%;font-family:var(--fb);background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* ══ BG ══ */
+.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(140px);opacity:.13;animation:drift 18s ease-in-out infinite alternate}
+.o1{width:700px;height:700px;background:#1a4fff;top:-250px;left:-250px}
+.o2{width:580px;height:580px;background:#00d4aa;bottom:-200px;right:-200px;animation-delay:-8s}
+.o3{width:400px;height:400px;background:#7b2fff;top:30%;left:45%;animation-delay:-4s}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(50px,-40px)}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(59,158,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(59,158,255,.03) 1px,transparent 1px);
+  background-size:60px 60px}
+
+/* ══ SCREENS ══ */
+.screen{position:relative;z-index:1;display:none;min-height:100vh}
+.screen.active{display:flex}
+
+/* ══ LOGIN ══ */
+#loginScreen{align-items:stretch}
+.login-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:60px 64px;position:relative}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:64px}
+.logo-icon{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:24px}
+.logo-name{font-family:var(--fh);font-weight:800;font-size:22px;letter-spacing:-.5px}
+.logo-name em{font-style:normal;color:var(--accent2)}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:100px;padding:6px 16px;font-size:11px;color:var(--accent2);letter-spacing:.1em;text-transform:uppercase;width:fit-content;margin-bottom:24px}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent2);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.login-hero h1{font-family:var(--fh);font-size:clamp(36px,4vw,54px);font-weight:800;line-height:1.08;letter-spacing:-1.5px}
+.login-hero h1 mark{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-p{margin-top:16px;max-width:400px;font-size:15px;line-height:1.7;color:var(--muted)}
+.hero-stats{display:flex;gap:32px;margin-top:44px}
+.hs-item{display:flex;flex-direction:column;gap:3px}
+.hs-num{font-family:var(--fh);font-size:26px;font-weight:800;letter-spacing:-1px}
+.hs-num em{font-style:normal;color:var(--accent2)}
+.hs-lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.hero-bottom{position:absolute;bottom:44px;left:64px;right:64px;background:rgba(13,18,32,.85);border:1px solid var(--border);border-radius:14px;padding:16px 20px;backdrop-filter:blur(16px);display:flex;align-items:center;gap:14px}
+.hero-bottom .hb-icon{font-size:28px;flex-shrink:0}
+.hb-text strong{display:block;font-size:13px;font-weight:600}
+.hb-text span{font-size:12px;color:var(--muted)}
+.hb-badge{margin-left:auto;background:rgba(0,229,195,.12);border:1px solid rgba(0,229,195,.3);color:var(--accent2);border-radius:100px;padding:4px 12px;font-size:11px;font-weight:600;flex-shrink:0}
+
+.login-form-wrap{width:460px;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:40px 44px;background:rgba(13,18,32,.65);border-left:1px solid var(--border);backdrop-filter:blur(24px)}
+.lf-card{width:100%}
+.lf-head{margin-bottom:28px;text-align:center}
+.lf-head h2{font-family:var(--fh);font-size:28px;font-weight:800;letter-spacing:-.5px}
+.lf-head p{font-size:13px;color:var(--muted);margin-top:6px}
+
+.role-tabs{display:flex;gap:6px;margin-bottom:24px}
+.rt{flex:1;padding:9px;border-radius:10px;border:1px solid var(--border);background:transparent;font-family:var(--fb);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s;text-align:center}
+.rt.on{background:rgba(59,158,255,.12);border-color:var(--accent);color:var(--accent)}
+
+.xfields{overflow:hidden;max-height:0;transition:max-height .4s ease,opacity .3s;opacity:0}
+.xfields.open{max-height:500px;opacity:1}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.iw{position:relative}
+.ii{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.45;pointer-events:none}
+input[type=text],input[type=email],input[type=password],input[type=tel],select,textarea{
+  width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 12px 12px 40px;font-family:var(--fb);font-size:13px;color:var(--text);
+  outline:none;appearance:none;transition:border-color .2s,background .2s,box-shadow .2s}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.6}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:rgba(59,158,255,.06);box-shadow:0 0 0 3px rgba(59,158,255,.12)}
+select option{background:#131c30;color:var(--text)}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px}
+.pw-eye:hover{color:var(--accent)}
+
+.chips2{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip2{padding:5px 11px;border-radius:100px;border:1px solid var(--border);font-size:11px;color:var(--muted);cursor:pointer;user-select:none;transition:all .18s;background:transparent}
+.chip2:hover{border-color:var(--accent);color:var(--accent)}
+.chip2.on{background:rgba(59,158,255,.15);border-color:var(--accent);color:var(--accent)}
+
+.rowbet{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rem{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}
+.rem input{width:14px;height:14px;padding:0;accent-color:var(--accent);cursor:pointer}
+.fgot{font-size:12px;color:var(--accent);text-decoration:none}
+.fgot:hover{text-decoration:underline}
+
+.lerr{display:none;margin-bottom:14px;padding:10px 13px;border-radius:10px;background:rgba(255,94,122,.1);border:1px solid rgba(255,94,122,.3);color:var(--error);font-size:12px}
+
+.btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#1a78db);border:none;border-radius:var(--radius);font-family:var(--fh);font-size:14px;font-weight:700;color:#fff;cursor:pointer;letter-spacing:.02em;transition:opacity .2s,transform .15s,box-shadow .2s;box-shadow:0 4px 20px rgba(59,158,255,.3)}
+.btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 8px 28px rgba(59,158,255,.4)}
+.btn.secondary{background:rgba(255,255,255,.07);box-shadow:none;color:var(--muted)}
+.btn.sm{padding:10px 18px;font-size:13px;width:auto}
+.btn.danger{background:linear-gradient(135deg,var(--error),#c0392b)}
+.btn.success{background:linear-gradient(135deg,var(--success),#16a34a)}
+
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:11px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.reg-link{text-align:center;font-size:12px;color:var(--muted);margin-top:16px}
+.reg-link a{color:var(--accent);text-decoration:none;font-weight:500}
+
+/* ══ APP SHELL ══ */
+#appScreen{flex-direction:row}
+
+/* sidebar */
+.sidebar{width:240px;flex-shrink:0;background:rgba(13,18,32,.9);border-right:1px solid var(--border);backdrop-filter:blur(20px);display:flex;flex-direction:column;padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;border-bottom:1px solid var(--border)}
+.sb-logo-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px}
+.sb-logo-name{font-family:var(--fh);font-weight:800;font-size:17px;letter-spacing:-.3px}
+.sb-logo-name em{font-style:normal;color:var(--accent2)}
+
+.sb-section{padding:16px 20px 8px;font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+.sb-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;margin:1px 0}
+.sb-item:hover{background:rgba(59,158,255,.06);color:var(--text)}
+.sb-item.on{background:rgba(59,158,255,.1);border-left-color:var(--accent);color:var(--accent)}
+.sb-item .si{font-size:18px;flex-shrink:0}
+.sb-item .sl{font-size:13px;font-weight:500}
+.sb-item .sb-badge{margin-left:auto;background:var(--accent);color:#fff;border-radius:100px;padding:1px 7px;font-size:10px;font-weight:700}
+
+.sb-user{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.sb-user-info{display:flex;align-items:center;gap:10px}
+.sb-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600}
+.sb-urole{font-size:11px;color:var(--muted)}
+.sb-logout{margin-top:10px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0}
+.sb-logout:hover{color:var(--error)}
+
+/* main */
+.main{flex:1;overflow-y:auto;padding:32px}
+.page-title{font-family:var(--fh);font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:28px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.card-title{font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+/* stat cards */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;opacity:.08}
+.stat-card.ac::after{background:var(--accent)}
+.stat-card.a2::after{background:var(--accent2)}
+.stat-card.a3::after{background:var(--accent3)}
+.stat-card.aw::after{background:var(--warn)}
+.sc-icon{font-size:28px;margin-bottom:10px}
+.sc-val{font-family:var(--fh);font-size:28px;font-weight:800;letter-spacing:-1px}
+.sc-lab{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:100px;border:1px solid var(--border);background:transparent;font-family:var(--fb);font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .2s}
+.tab:hover{border-color:rgba(99,179,255,.4);color:var(--text)}
+.tab.on{background:rgba(59,158,255,.15);border-color:var(--accent);color:var(--accent)}
+
+/* ══ NOTES ══ */
+.subject-pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.spill{padding:7px 16px;border-radius:100px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;background:transparent}
+.spill:hover{border-color:var(--accent2);color:var(--accent2)}
+.spill.on{background:rgba(0,229,195,.12);border-color:var(--accent2);color:var(--accent2)}
+
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.note-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;cursor:pointer;transition:all .2s;position:relative}
+.note-card:hover{border-color:var(--accent2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.nc-subject{display:inline-block;font-size:10px;font-weight:600;padding:3px 10px;border-radius:100px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.07em}
+.nc-title{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:6px}
+.nc-preview{font-size:12px;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nc-meta{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted)}
+.nc-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:6px}
+.nc-del:hover{color:var(--error);background:rgba(255,94,122,.1)}
+
+.note-editor{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:24px}
+.ne-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.ne-top input{flex:1;min-width:200px}
+.ne-top select{width:160px}
+textarea.note-body{width:100%;min-height:120px;resize:vertical;padding:12px;border-radius:10px;font-size:13px;line-height:1.6}
+
+/* ══ AI SEARCH ══ */
+.ai-search-bar{display:flex;gap:10px;margin-bottom:24px}
+.ai-search-bar input{flex:1;font-size:14px;padding:14px 14px 14px 44px;border-radius:12px}
+.ai-search-bar button{flex-shrink:0;padding:0 24px;border-radius:12px}
+.ai-chat{display:flex;flex-direction:column;gap:16px}
+.ai-msg{display:flex;gap:12px;animation:up .3s ease both}
+.ai-msg.user{flex-direction:row-reverse}
+.ai-bubble{max-width:75%;padding:14px 18px;border-radius:14px;font-size:13px;line-height:1.6}
+.ai-msg.bot .ai-bubble{background:rgba(59,158,255,.1);border:1px solid rgba(59,158,255,.2);border-bottom-left-radius:4px}
+.ai-msg.user .ai-bubble{background:rgba(59,158,255,.2);border:1px solid rgba(59,158,255,.3);border-bottom-right-radius:4px}
+.ai-avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ai-avatar.bot{background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.ai-avatar.user{background:linear-gradient(135deg,var(--accent3),#7c3aed)}
+.ai-typing{display:flex;gap:5px;align-items:center;padding:14px 18px}
+.ai-typing span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:typing .9s ease-in-out infinite}
+.ai-typing span:nth-child(2){animation-delay:.15s}
+.ai-typing span:nth-child(3){animation-delay:.3s}
+@keyframes typing{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+.ai-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.ai-sug{padding:8px 14px;border-radius:100px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;background:transparent}
+.ai-sug:hover{border-color:var(--accent);color:var(--accent);background:rgba(59,158,255,.06)}
+
+/* ══ TEST ══ */
+.test-list{display:flex;flex-direction:column;gap:14px}
+.test-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .2s}
+.test-item:hover{border-color:var(--accent);transform:translateX(4px)}
+.ti-icon{font-size:28px;flex-shrink:0}
+.ti-info{flex:1}
+.ti-title{font-family:var(--fh);font-size:15px;font-weight:700}
+.ti-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.ti-badge{padding:5px 14px;border-radius:100px;font-size:11px;font-weight:600;flex-shrink:0}
+.ti-badge.new{background:rgba(59,158,255,.15);border:1px solid rgba(59,158,255,.3);color:var(--accent)}
+.ti-badge.done{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--success)}
+
+/* exam view */
+.exam-view{display:none}
+.exam-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding:16px 20px;background:var(--card);border:1px solid var(--border);border-radius:14px}
+.exam-timer{font-family:var(--fh);font-size:22px;font-weight:800;color:var(--warn)}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px}
+.q-num{font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+.q-text{font-size:15px;font-weight:500;margin-bottom:16px;line-height:1.5}
+.q-options{display:flex;flex-direction:column;gap:10px}
+.q-opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:all .2s}
+.q-opt:hover{border-color:var(--accent);background:rgba(59,158,255,.06)}
+.q-opt.selected{border-color:var(--accent);background:rgba(59,158,255,.12)}
+.q-opt.correct{border-color:var(--success);background:rgba(34,197,94,.1)}
+.q-opt.wrong{border-color:var(--error);background:rgba(255,94,122,.1)}
+.q-opt input[type=radio]{accent-color:var(--accent);width:16px;height:16px;flex-shrink:0}
+.q-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.q-dot.answered{background:var(--accent)}
+
+/* ══ RESULT ══ */
+.result-hero{text-align:center;padding:32px;background:var(--card);border:1px solid var(--border);border-radius:16px;margin-bottom:20px}
+.result-ring{width:140px;height:140px;margin:0 auto 20px;position:relative}
+.result-ring svg{transform:rotate(-90deg)}
+.result-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:var(--fh);font-size:28px;font-weight:800}
+.result-grade{display:inline-block;padding:6px 18px;border-radius:100px;font-family:var(--fh);font-size:16px;font-weight:700;margin-bottom:12px}
+.result-table{width:100%;border-collapse:collapse;font-size:13px}
+.result-table th{text-align:left;padding:10px 14px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border)}
+.result-table td{padding:10px 14px;border-bottom:1px solid rgba(99,179,255,.06)}
+.result-table tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600}
+.pill.pass{background:rgba(34,197,94,.12);color:var(--success)}
+.pill.fail{background:rgba(255,94,122,.1);color:var(--error)}
+.pill.avg{background:rgba(245,158,11,.1);color:var(--warn)}
+.parent-card{background:linear-gradient(135deg,rgba(59,158,255,.08),rgba(0,229,195,.06));border:1px solid rgba(59,158,255,.2);border-radius:14px;padding:20px;margin-top:16px}
+.parent-card h3{font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:12px}
+
+/* ══ ATTENDANCE ══ */
+.att-subject-row{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:14px}
+.att-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.att-name{font-family:var(--fh);font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.att-pct{font-family:var(--fh);font-size:20px;font-weight:800}
+.att-bar-bg{height:8px;border-radius:100px;background:rgba(255,255,255,.06);overflow:hidden}
+.att-bar{height:100%;border-radius:100px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.att-days{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
+.att-day{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600}
+.att-day.p{background:rgba(34,197,94,.15);color:var(--success);border:1px solid rgba(34,197,94,.25)}
+.att-day.a{background:rgba(255,94,122,.1);color:var(--error);border:1px solid rgba(255,94,122,.2)}
+.att-day.h{background:rgba(245,158,11,.1);color:var(--warn);border:1px solid rgba(245,158,11,.2)}
+.att-legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:20px}
+.att-legend span{display:flex;align-items:center;gap:6px}
+.att-legend span::before{content:'';width:10px;height:10px;border-radius:3px}
+.l-p::before{background:rgba(34,197,94,.4)!important}
+.l-a::before{background:rgba(255,94,122,.4)!important}
+.l-h::before{background:rgba(245,158,11,.4)!important}
+
+/* ══ DASHBOARD ══ */
+.welcome-banner{background:linear-gradient(135deg,rgba(59,158,255,.12),rgba(0,229,195,.08));border:1px solid rgba(59,158,255,.2);border-radius:16px;padding:24px 28px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.wb-text h2{font-family:var(--fh);font-size:22px;font-weight:800;margin-bottom:4px}
+.wb-text p{font-size:13px;color:var(--muted)}
+.wb-icon{font-size:52px}
+
+.activity-item{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid rgba(99,179,255,.06)}
+.activity-item:last-child{border-bottom:none}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.ai-txt{font-size:13px;line-height:1.5}
+.ai-time{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* misc */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:up .4s ease both}
+.mt16{margin-top:16px}
+.mb16{margin-bottom:16px}
+.flex{display:flex;align-items:center;gap:10px}
+.flex-1{flex:1}
+.hidden{display:none!important}
+
+/* mobile */
+@media(max-width:768px){
+  .login-hero{display:none}
+  .login-form-wrap{width:100%;border-left:none}
+  .sidebar{width:60px}
+  .sb-logo-name,.sl,.sb-section,.sb-uname,.sb-urole,.sb-logout,.hb-text{display:none}
+  .main{padding:20px 14px}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div class="grid-bg"></div>
+
+<!-- ══════════ LOGIN SCREEN ══════════ -->
+<div class="screen active" id="loginScreen">
+  <div class="login-hero">
+    <div class="logo"><div class="logo-icon">🎓</div><div class="logo-name">EdTech <em>AI</em></div></div>
+    <div class="hero-tag">AI-Powered Education Platform</div>
+    <h1>Learn Smarter,<br>Grow <mark>Faster</mark></h1>
+    <p class="hero-p">Notes, AI doubt-solving, mock tests, results & attendance — everything a student needs in one intelligent platform.</p>
+    <div class="hero-stats">
+      <div class="hs-item"><div class="hs-num">50<em>K+</em></div><div class="hs-lab">Students</div></div>
+      <div class="hs-item"><div class="hs-num">98<em>%</em></div><div class="hs-lab">Pass Rate</div></div>
+      <div class="hs-item"><div class="hs-num">24<em>/7</em></div><div class="hs-lab">AI Tutor</div></div>
+    </div>
+    <div class="hero-bottom">
+      <div class="hb-icon">🤖</div>
+      <div class="hb-text"><strong>AI Tutor Online</strong><span>Ask any doubt, get instant step-by-step answers</span></div>
+      <div class="hb-badge">Live</div>
+    </div>
+  </div>
+
+  <div class="login-form-wrap">
+    <div class="lf-card">
+      <div class="lf-head"><h2>Welcome Back 👋</h2><p>Sign in to your EdTech AI account</p></div>
+      <div class="role-tabs">
+        <button class="rt on" onclick="setRole('student',this)">🎒 Student</button>
+        <button class="rt" onclick="setRole('parent',this)">👨‍👩‍👧 Parent</button>
+        <button class="rt" onclick="setRole('teacher',this)">👩‍🏫 Teacher</button>
+      </div>
+      <div id="lerr" class="lerr"></div>
+
+      <!-- student fields -->
+      <div class="xfields open" id="sf">
+        <div class="field"><label>Student Name</label><div class="iw"><span class="ii">👤</span><input type="text" id="sName" placeholder="Your full name"/></div></div>
+        <div class="field"><label>Class / Grade</label><div class="iw"><span class="ii">🏫</span><select id="sClass"><option value="" disabled selected>Select class</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option></select></div></div>
+        <div class="field"><label>Subjects</label><div class="chips2" id="subChips">
+          <div class="chip2 on" data-v="Maths">📐 Maths</div>
+          <div class="chip2 on" data-v="Science">🔬 Science</div>
+          <div class="chip2" data-v="English">📖 English</div>
+          <div class="chip2" data-v="Hindi">🗣️ Hindi</div>
+          <div class="chip2 on" data-v="Physics">⚡ Physics</div>
+          <div class="chip2" data-v="Chemistry">🧪 Chemistry</div>
+          <div class="chip2" data-v="Biology">🌿 Biology</div>
+          <div class="chip2" data-v="Computer">💻 Computer</div>
+        </div></div>
+      </div>
+
+      <!-- parent fields -->
+      <div class="xfields" id="pf">
+        <div class="field"><label>Parent Phone No.</label><div class="iw"><span class="ii">📱</span><input type="tel" id="pPhone" placeholder="+91 98765 43210"/></div></div>
+      </div>
+
+      <div class="field"><label>Email Address</label><div class="iw"><span class="ii">✉️</span><input type="email" id="lEmail" placeholder="you@example.com"/></div></div>
+      <div class="field"><label>Password</label><div class="iw"><span class="ii">🔒</span><input type="password" id="lPw" placeholder="Enter your password"/><button class="pw-eye" onclick="tpw()">👁️</button></div></div>
+      <div class="rowbet"><label class="rem"><input type="checkbox"/> Remember me</label><a href="#" class="fgot">Forgot password?</a></div>
+      <button class="btn" onclick="doLogin()">Sign In →</button>
+      <div class="divider">or</div>
+      <div class="reg-link">New student? <a href="#">Register here →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ APP SCREEN ══════════ -->
+<div class="screen" id="appScreen">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo"><div class="sb-logo-icon">🎓</div><div class="sb-logo-name">EdTech <em>AI</em></div></div>
+    <div class="sb-section">Main</div>
+    <div class="sb-item on" onclick="nav('dashboard',this)"><span class="si">🏠</span><span class="sl">Dashboard</span></div>
+    <div class="sb-section">Learning</div>
+    <div class="sb-item" onclick="nav('notes',this)"><span class="si">📝</span><span class="sl">My Notes</span></div>
+    <div class="sb-item" onclick="nav('ai',this)"><span class="si">🤖</span><span class="sl">AI Tutor</span></div>
+    <div class="sb-item" onclick="nav('tests',this)"><span class="si">📋</span><span class="sl">Test Papers</span><span class="sb-badge">3</span></div>
+    <div class="sb-section">Reports</div>
+    <div class="sb-item" onclick="nav('results',this)"><span class="si">🏆</span><span class="sl">Results</span></div>
+    <div class="sb-item" onclick="nav('attendance',this)"><span class="si">📅</span><span class="sl">Attendance</span></div>
+    <div class="sb-user">
+      <div class="sb-user-info">
+        <div class="sb-avatar">👤</div>
+        <div><div class="sb-uname" id="sbName">Student</div><div class="sb-urole" id="sbClass">Class —</div></div>
+      </div>
+      <div class="sb-logout" onclick="logout()">🚪 <span>Logout</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="pg-dashboard" class="anim">
+      <div class="welcome-banner">
+        <div class="wb-text"><h2 id="dashGreet">Good morning! 👋</h2><p id="dashSub">Ready to learn something new today?</p></div>
+        <div class="wb-icon">🎓</div>
+      </div>
+      <div class="g4 mb16">
+        <div class="stat-card ac"><div class="sc-icon">📝</div><div class="sc-val" id="d-notes">0</div><div class="sc-lab">Notes Saved</div></div>
+        <div class="stat-card a2"><div class="sc-icon">✅</div><div class="sc-val" id="d-tests">0</div><div class="sc-lab">Tests Taken</div></div>
+        <div class="stat-card a3"><div class="sc-icon">📊</div><div class="sc-val" id="d-avg">—</div><div class="sc-lab">Avg. Score</div></div>
+        <div class="stat-card aw"><div class="sc-icon">📅</div><div class="sc-val" id="d-att">—</div><div class="sc-lab">Days Present</div></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-title">📚 Quick Notes</div>
+          <div id="dashNotes" style="font-size:13px;color:var(--muted)">No notes yet. <a href="#" onclick="nav('notes',null)" style="color:var(--accent)">Add your first note →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔔 Recent Activity</div>
+          <div id="dashActivity"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOTES ── -->
+    <div id="pg-notes" class="hidden anim">
+      <div class="page-title">📝 My Notes</div>
+      <div class="page-sub">Save notes for each subject — accessible anytime, forever.</div>
+
+      <div class="note-editor card">
+        <div class="card-title">✏️ New Note</div>
+        <div class="ne-top">
+          <div class="iw flex-1"><span class="ii">📌</span><input type="text" id="noteTitle" placeholder="Note title…"/></div>
+          <div class="iw" style="width:160px"><span class="ii">📚</span><select id="noteSubject"><option value="" disabled selected>Subject</option></select></div>
+        </div>
+        <div class="iw"><span class="ii" style="top:18px;transform:none">📄</span><textarea class="note-body" id="noteBody" placeholder="Write your notes here… explain concepts, paste formulas, add reminders." style="padding-left:40px"></textarea></div>
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button class="btn sm" onclick="saveNote()">💾 Save Note</button>
+          <button class="btn sm secondary" onclick="clearNoteForm()">✕ Clear</button>
+        </div>
+      </div>
+
+      <div class="subject-pills" id="notePills"></div>
+      <div class="notes-grid" id="notesGrid"></div>
+    </div>
+
+    <!-- ── AI TUTOR ── -->
+    <div id="pg-ai" class="hidden anim">
+      <div class="page-title">🤖 AI Tutor</div>
+      <div class="page-sub">Ask any doubt — get instant, step-by-step explanations powered by AI.</div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-title">💡 Suggested Questions</div>
+        <div class="ai-suggestions">
+          <div class="ai-sug" data-q="What is Newton's 3rd law?" onclick="askSuggested(this)">⚡ Newton's 3rd Law</div>
+          <div class="ai-sug" data-q="How to solve quadratic equations?" onclick="askSuggested(this)">📐 Quadratic Equations</div>
+          <div class="ai-sug" data-q="Explain photosynthesis" onclick="askSuggested(this)">🌿 Photosynthesis</div>
+          <div class="ai-sug" data-q="What is the difference between speed and velocity?" onclick="askSuggested(this)">🏃 Speed vs Velocity</div>
+          <div class="ai-sug" data-q="Explain the French Revolution" onclick="askSuggested(this)">🏛️ French Revolution</div>
+          <div class="ai-sug" data-q="What is machine learning?" onclick="askSuggested(this)">🤖 Machine Learning</div>
+          <div class="ai-sug" data-q="How do vaccines work?" onclick="askSuggested(this)">💉 How Vaccines Work</div>
+          <div class="ai-sug" data-q="Explain DNA replication" onclick="askSuggested(this)">🧬 DNA Replication</div>
+          <div class="ai-sug" data-q="Explain Ohm's law" onclick="askSuggested(this)">🔌 Ohm's Law</div>
+          <div class="ai-sug" data-q="What is the Pythagorean theorem?" onclick="askSuggested(this)">📐 Pythagorean Theorem</div>
+          <div class="ai-sug" data-q="Explain the water cycle" onclick="askSuggested(this)">💧 Water Cycle</div>
+          <div class="ai-sug" data-q="Explain acid base and pH" onclick="askSuggested(this)">⚗️ Acids & Bases</div>
+          <div class="ai-sug" data-q="What is trigonometry sin cos tan?" onclick="askSuggested(this)">📐 Trigonometry</div>
+          <div class="ai-sug" data-q="Explain mitosis and meiosis" onclick="askSuggested(this)">🔬 Mitosis vs Meiosis</div>
+          <div class="ai-sug" data-q="Explain the periodic table and atom structure" onclick="askSuggested(this)">⚗️ Periodic Table</div>
+          <div class="ai-sug" data-q="Explain gravity and gravitational force" onclick="askSuggested(this)">🌍 Gravity</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">💬 Ask Your Doubt</div>
+        <div class="ai-chat" id="aiChat">
+          <div class="ai-msg bot">
+            <div class="ai-avatar bot">🤖</div>
+            <div class="ai-bubble">Hello! I'm your EdTech AI Tutor 👋<br>Ask me anything — Maths, Science, History, or any subject you need help with. I'll explain step by step!</div>
+          </div>
+        </div>
+        <div class="ai-search-bar mt16">
+          <div class="iw flex-1"><span class="ii">💬</span><input type="text" id="aiInput" placeholder="Ask any doubt… e.g. 'Explain photosynthesis' or 'What is Ohm's law?'" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault();sendAI();}"/></div>
+          <button class="btn sm" onclick="sendAI()">Ask AI 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TESTS ── -->
+    <div id="pg-tests" class="hidden anim">
+      <div class="page-title">📋 Test Papers</div>
+      <div class="page-sub">Take subject-wise mock tests and track your performance.</div>
+
+      <div id="testListView">
+        <div class="test-list" id="testList"></div>
+      </div>
+
+      <div id="examView" class="hidden">
+        <div class="exam-header">
+          <div>
+            <div style="font-family:var(--fh);font-size:18px;font-weight:800" id="examTitle">Test</div>
+            <div style="font-size:12px;color:var(--muted)" id="examMeta">10 Questions · 20 Minutes</div>
+          </div>
+          <div class="exam-timer" id="examTimer">20:00</div>
+          <button class="btn sm danger" onclick="submitExam()">Submit Test</button>
+        </div>
+        <div id="questionsContainer"></div>
+        <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn sm secondary" onclick="cancelExam()">← Back to Tests</button>
+          <button class="btn sm success" onclick="submitExam()">Submit & See Results →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div id="pg-results" class="hidden anim">
+      <div class="page-title">🏆 Results</div>
+      <div class="page-sub">Your test scores, grades, and parent-shared reports.</div>
+      <div id="resultContent"></div>
+    </div>
+
+    <!-- ── ATTENDANCE ── -->
+    <div id="pg-attendance" class="hidden anim">
+      <div class="page-title">📅 Attendance</div>
+      <div class="page-sub">Subject-wise attendance record for this month.</div>
+      <div class="att-legend">
+        <span class="l-p">Present</span>
+        <span class="l-a">Absent</span>
+        <span class="l-h">Holiday</span>
+      </div>
+      <div id="attContainer"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /appScreen -->
+
+<script>
+// ══ STATE ══
+let state = {
+  role:'student', studentName:'', studentClass:'', subjects:['Maths','Science','Physics'],
+  notes:[], results:[], attendance:{}, selectedSubsForNotes:'All',
+  examActive:false, examTimer:null, examTimeLeft:1200, examAnswers:{}, currentExam:null
+};
+
+const SUBJECTS = ['Maths','Science','English','Hindi','Physics','Chemistry','Biology','Computer'];
+
+// subject colours
+const SCOL = {
+  Maths:'#3b9eff',Science:'#00e5c3',English:'#a855f7',Hindi:'#f59e0b',
+  Physics:'#ec4899',Chemistry:'#22c55e',Biology:'#06b6d4',Computer:'#f97316',History:'#8b5cf6'
+};
+
+// ══ AI responses DB ══
+const AI_DB = [
+  {q:["newton","3rd","third","law of motion"],a:`<b>Newton's Third Law of Motion</b><br><br>📌 <i>Statement:</i> For every action, there is an equal and opposite reaction.<br><br>🔬 <b>Examples:</b><br>• A rocket expels gas downward → rocket moves upward<br>• You push a wall → the wall pushes you back<br>• A gun fires a bullet → gun recoils backward<br><br>🧮 <b>Mathematically:</b> F_AB = −F_BA<br><br>Both forces are equal in magnitude but opposite in direction. They act on different bodies!`},
+  {q:["quadratic","equation","solve"],a:`<b>Solving Quadratic Equations</b><br><br>A quadratic equation has the form: <b>ax² + bx + c = 0</b><br><br>📐 <b>Method 1 — Quadratic Formula:</b><br>x = (−b ± √(b²−4ac)) / 2a<br><br>📐 <b>Method 2 — Factoring:</b><br>x² + 5x + 6 = 0 → (x+2)(x+3) = 0 → x = −2 or x = −3<br><br>📐 <b>Method 3 — Completing the Square</b><br><br>🔑 Discriminant (b²−4ac):<br>• > 0 → two real roots<br>• = 0 → one real root<br>• < 0 → no real roots`},
+  {q:["photosynthesis"],a:`<b>Photosynthesis 🌿</b><br><br>📌 Process by which green plants make food using sunlight.<br><br>🧮 <b>Chemical Equation:</b><br>6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂<br><br>🔬 <b>Steps:</b><br>1. Light Reaction (in Thylakoid) — captures light energy, splits water<br>2. Dark Reaction / Calvin Cycle (in Stroma) — CO₂ fixed into glucose<br><br>🌞 <b>Requirements:</b> Sunlight, Water, CO₂, Chlorophyll<br>🍃 <b>Products:</b> Glucose (food) + Oxygen (released)`},
+  {q:["speed","velocity","difference"],a:`<b>Speed vs Velocity</b><br><br>| | Speed | Velocity |<br>|---|---|---|<br>|Type|Scalar|Vector|<br>|Direction|No|Yes|<br>|Formula|d/t|displacement/t|<br><br>🔍 <b>Key Difference:</b><br>• Speed = how fast an object moves (e.g., 60 km/h)<br>• Velocity = speed + direction (e.g., 60 km/h North)<br><br>📌 A car going in a circle at constant speed has changing velocity (direction changes)!`},
+  {q:["french revolution"],a:`<b>French Revolution (1789–1799) 🏛️</b><br><br>📌 <b>Causes:</b><br>• Financial crisis & heavy taxes<br>• Inequality between estates (clergy, nobility, commoners)<br>• Enlightenment ideas of liberty & equality<br>• Food shortages & famine<br><br>📅 <b>Key Events:</b><br>• 1789 — Storming of the Bastille<br>• 1792 — Monarchy abolished<br>• 1793-94 — Reign of Terror (Robespierre)<br>• 1799 — Napoleon takes power<br><br>💡 <b>Impact:</b> Spread democracy, nationalism, and human rights across Europe.`},
+  {q:["machine learning","ml","ai","artificial intelligence"],a:`<b>Machine Learning 🤖</b><br><br>📌 A type of AI where computers <i>learn from data</i> without being explicitly programmed.<br><br>🔬 <b>Types:</b><br>1. <b>Supervised Learning</b> — learns from labelled data (e.g., spam detection)<br>2. <b>Unsupervised Learning</b> — finds patterns in unlabelled data (e.g., clustering)<br>3. <b>Reinforcement Learning</b> — learns by trial & reward (e.g., game-playing AI)<br><br>🛠️ <b>Real Examples:</b> Netflix recommendations, voice assistants, self-driving cars<br><br>🧮 Core algorithm: finds a function f(x) = y that best maps inputs to outputs.`},
+  {q:["vaccine","vaccines","work"],a:`<b>How Vaccines Work 💉</b><br><br>📌 Vaccines train your immune system to fight a disease without actually getting sick.<br><br>🔬 <b>Process:</b><br>1. Vaccine introduces a harmless part of pathogen (antigen)<br>2. Immune system produces antibodies<br>3. Memory cells are created<br>4. Future infection → immune system recognises & destroys pathogen quickly!<br><br>🧬 <b>Types:</b><br>• Live attenuated (weakened virus)<br>• mRNA vaccines (COVID-19)<br>• Subunit vaccines (Hepatitis B)<br>• Inactivated vaccines (Flu)`},
+  {q:["dna","replication"],a:`<b>DNA Replication 🧬</b><br><br>📌 Process of copying DNA before cell division.<br><br>📐 <b>Steps:</b><br>1. <b>Initiation</b> — Helicase unwinds the double helix at origin<br>2. <b>Elongation</b> — DNA Polymerase adds complementary nucleotides (5'→3')<br>3. <b>Termination</b> — Strands are complete; two identical DNA molecules formed<br><br>🔑 <b>Key Enzymes:</b><br>• Helicase — unwinds DNA<br>• DNA Polymerase — adds new nucleotides<br>• Ligase — joins Okazaki fragments<br><br>📌 Rule: A-T, G-C pairing (Chargaff's rule)`},
+  {q:["ohm","law","resistance"],a:`<b>Ohm's Law ⚡</b><br><br>📌 <i>Statement:</i> At constant temperature, current through a conductor is proportional to voltage.<br><br>🧮 <b>Formula:</b> <b>V = I × R</b><br>• V = Voltage (Volts)<br>• I = Current (Amperes)<br>• R = Resistance (Ohms Ω)<br><br>📊 <b>Triangle Trick:</b><br>Cover the unknown: V = IR | I = V/R | R = V/I<br><br>🔌 <b>Example:</b> If V = 12V and R = 4Ω, then I = 12/4 = 3A`},
+  {q:["mitosis","meiosis","cell division"],a:`<b>Cell Division: Mitosis vs Meiosis</b><br><br>| | Mitosis | Meiosis |<br>|---|---|---|<br>|Divisions|1|2|<br>|Cells produced|2|4|<br>|Chromosome no.|Same (2n)|Half (n)|<br>|Purpose|Growth & repair|Sexual reproduction|<br><br>🔬 <b>Phases of Mitosis:</b> Prophase → Metaphase → Anaphase → Telophase → Cytokinesis<br><br>💡 Memory trick: PMAT — Please Meet A Teacher!`},
+];
+
+// ══ TEST DATA ══
+const TEST_BANK = {
+  Maths:[
+    {q:"What is the value of π (pi)?",opts:["3.14","3.16","3.12","3.18"],ans:0},
+    {q:"Solve: 2x + 6 = 14. What is x?",opts:["4","3","5","6"],ans:0},
+    {q:"What is the area of a circle with radius 7 cm?",opts:["154 cm²","144 cm²","164 cm²","174 cm²"],ans:0},
+    {q:"Which is a prime number?",opts:["17","21","25","27"],ans:0},
+    {q:"What is √144?",opts:["12","14","11","13"],ans:0},
+    {q:"What is 15% of 200?",opts:["30","25","35","20"],ans:0},
+    {q:"Simplify: (3²)³",opts:["729","81","243","512"],ans:0},
+    {q:"The sum of angles in a triangle is?",opts:["180°","360°","270°","90°"],ans:0},
+    {q:"What is the LCM of 4 and 6?",opts:["12","24","8","6"],ans:0},
+    {q:"What is 7³?",opts:["343","294","441","392"],ans:0},
+  ],
+  Science:[
+    {q:"The chemical symbol for water is?",opts:["H₂O","HO₂","H₂O₂","HO"],ans:0},
+    {q:"Which planet is the largest?",opts:["Jupiter","Saturn","Neptune","Uranus"],ans:0},
+    {q:"What is the unit of electric current?",opts:["Ampere","Volt","Ohm","Watt"],ans:0},
+    {q:"The process of making food by plants is?",opts:["Photosynthesis","Respiration","Digestion","Osmosis"],ans:0},
+    {q:"Which gas is released during photosynthesis?",opts:["Oxygen","Carbon Dioxide","Nitrogen","Hydrogen"],ans:0},
+    {q:"Speed of light is approximately?",opts:["3×10⁸ m/s","3×10⁶ m/s","3×10¹⁰ m/s","3×10⁴ m/s"],ans:0},
+    {q:"DNA stands for?",opts:["Deoxyribonucleic Acid","Dinucleic Acid","Deoxyribose Acid","Dipeptide Nucleic Acid"],ans:0},
+    {q:"The SI unit of force is?",opts:["Newton","Joule","Pascal","Watt"],ans:0},
+    {q:"Which organ pumps blood in the human body?",opts:["Heart","Liver","Kidney","Lung"],ans:0},
+    {q:"Newton's 1st law is also called?",opts:["Law of Inertia","Law of Acceleration","Law of Action","Law of Gravity"],ans:0},
+  ],
+  Physics:[
+    {q:"What is Ohm's Law formula?",opts:["V = IR","V = I/R","V = I+R","V = I²R"],ans:0},
+    {q:"The unit of resistance is?",opts:["Ohm (Ω)","Volt","Ampere","Henry"],ans:0},
+    {q:"Which type of mirror is used in car rear-view?",opts:["Convex","Concave","Plane","Cylindrical"],ans:0},
+    {q:"Work is defined as?",opts:["Force × Distance","Force / Distance","Force + Distance","Mass × Velocity"],ans:0},
+    {q:"Power = Energy / ?",opts:["Time","Force","Distance","Mass"],ans:0},
+    {q:"Speed = Distance / ?",opts:["Time","Velocity","Acceleration","Displacement"],ans:0},
+    {q:"Which waves are used in SONAR?",opts:["Ultrasonic","Infrared","Radio","Gamma"],ans:0},
+    {q:"Electric power formula?",opts:["P = VI","P = V+I","P = V/I","P = V²/I"],ans:0},
+    {q:"Frequency is measured in?",opts:["Hertz (Hz)","Joule","Ampere","Pascal"],ans:0},
+    {q:"What is the formula for kinetic energy?",opts:["½mv²","mv","mgh","mv²"],ans:0},
+  ],
+  English:[
+    {q:"A noun that names a group is called a?",opts:["Collective Noun","Proper Noun","Abstract Noun","Common Noun"],ans:0},
+    {q:"'She runs fast.' — 'fast' is a?",opts:["Adverb","Adjective","Noun","Verb"],ans:0},
+    {q:"What is the past tense of 'go'?",opts:["Went","Goed","Gone","Going"],ans:0},
+    {q:"Which is a synonym for 'happy'?",opts:["Joyful","Sad","Angry","Tired"],ans:0},
+    {q:"A sentence that asks a question ends with?",opts:["?","!",".","—"],ans:0},
+    {q:"The opposite of 'ancient' is?",opts:["Modern","Old","Historic","Antique"],ans:0},
+    {q:"'I before E except after ___'?",opts:["C","B","D","F"],ans:0},
+    {q:"Which is a proper noun?",opts:["India","Country","River","Mountain"],ans:0},
+    {q:"'Very' is what part of speech?",opts:["Adverb","Adjective","Preposition","Conjunction"],ans:0},
+    {q:"Plural of 'child' is?",opts:["Children","Childs","Childes","Childrens"],ans:0},
+  ]
+};
+
+// ══ ATTENDANCE — 1 present day recorded per saved note, nothing pre-filled ══
+// state.attendance = { subject: [{dayNum, date, noteTitle}] }
+
+function recordAttendanceForNote(subject, noteTitle){
+  if(!state.attendance[subject]) state.attendance[subject]=[];
+  const dayNum=state.attendance[subject].length+1;
+  const dateStr=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  state.attendance[subject].push({dayNum, date:dateStr, noteTitle});
+}
+
+function calcOverallAttDisplay(){
+  // Show total present days across all subjects
+  const subs=state.subjects.filter(s=>state.attendance[s]&&state.attendance[s].length>0);
+  if(!subs.length) return null;
+  const total=subs.reduce((a,s)=>(state.attendance[s]||[]).length+a,0);
+  return total; // return count, not percent — e.g. "3 days"
+}
+
+// ══ SAMPLE RESULTS ══ (start empty — unlocked only after notes + tests)
+state.results=[];
+
+// ══ LOGIN ══
+let loginRole='student';
+const selectedLoginSubs=['Maths','Science','Physics'];
+
+document.querySelectorAll('#subChips .chip2').forEach(c=>{
+  c.addEventListener('click',()=>{
+    const v=c.dataset.v;
+    c.classList.toggle('on');
+    const i=selectedLoginSubs.indexOf(v);
+    if(i>-1)selectedLoginSubs.splice(i,1);else selectedLoginSubs.push(v);
+  });
+});
+
+function setRole(r,btn){
+  loginRole=r;
+  document.querySelectorAll('.rt').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('sf').classList.toggle('open',r==='student');
+  document.getElementById('pf').classList.toggle('open',r==='parent');
+  document.getElementById('lerr').style.display='none';
+}
+function tpw(){const i=document.getElementById('lPw');i.type=i.type==='password'?'text':'password';}
+
+function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pw=document.getElementById('lPw').value;
+  const err=document.getElementById('lerr');
+  err.style.display='none';
+  if(loginRole==='student'){
+    const name=document.getElementById('sName').value.trim();
+    const cls=document.getElementById('sClass').value;
+    if(!name){err.textContent='Please enter your name.';err.style.display='block';return;}
+    if(!cls){err.textContent='Please select your class.';err.style.display='block';return;}
+    state.studentName=name;state.studentClass=cls;
+  }
+  if(!email||!/\S+@\S+\.\S+/.test(email)){err.textContent='Please enter a valid email.';err.style.display='block';return;}
+  if(!pw||pw.length<4){err.textContent='Please enter your password.';err.style.display='block';return;}
+
+  state.subjects=selectedLoginSubs.length?[...selectedLoginSubs]:['Maths','Science'];
+  state.role=loginRole;
+
+  document.getElementById('sbName').textContent=state.studentName||email.split('@')[0];
+  document.getElementById('sbClass').textContent=state.studentClass||loginRole;
+
+  const h=new Date().getHours();
+  const gr=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('dashGreet').textContent=`${gr}, ${state.studentName||'Student'}! 👋`;
+  document.getElementById('dashSub').textContent=`You have ${state.subjects.length} subjects today. Let's go!`;
+
+  buildNoteSubjectSelect();
+  buildTestList();
+  buildAttendance();
+  updateDashboard();
+
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('appScreen').classList.add('active');
+}
+function logout(){
+  document.getElementById('appScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+}
+
+// ══ NAVIGATION ══
+function nav(page,item){
+  document.querySelectorAll('.main > div').forEach(d=>d.classList.add('hidden'));
+  document.getElementById('pg-'+page).classList.remove('hidden');
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('on'));
+  if(item)item.classList.add('on');
+  if(page==='dashboard')updateDashboard();
+  if(page==='results')buildResults();
+}
+
+// ══ NOTES ══
+function buildNoteSubjectSelect(){
+  const sel=document.getElementById('noteSubject');
+  sel.innerHTML='<option value="" disabled selected>Subject</option>';
+  state.subjects.forEach(s=>{
+    const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);
+  });
+  buildNotePills();
+}
+function buildNotePills(){
+  const c=document.getElementById('notePills');
+  c.innerHTML='';
+  const all=document.createElement('div');
+  all.className='spill'+(state.selectedSubsForNotes==='All'?' on':'');
+  all.textContent='📚 All';
+  all.onclick=()=>{state.selectedSubsForNotes='All';buildNotePills();renderNotes();}
+  c.appendChild(all);
+  state.subjects.forEach(s=>{
+    const p=document.createElement('div');
+    p.className='spill'+(state.selectedSubsForNotes===s?' on':'');
+    p.textContent=s;
+    p.style.borderColor=SCOL[s]||'var(--border)';
+    if(state.selectedSubsForNotes===s)p.style.background=`${SCOL[s]||'var(--accent2)'}20`,p.style.color=SCOL[s]||'var(--accent2)';
+    p.onclick=()=>{state.selectedSubsForNotes=s;buildNotePills();renderNotes();}
+    c.appendChild(p);
+  });
+}
+function saveNote(){
+  const title=document.getElementById('noteTitle').value.trim();
+  const subject=document.getElementById('noteSubject').value;
+  const body=document.getElementById('noteBody').value.trim();
+  if(!title||!subject||!body){alert('Please fill in the title, subject, and note body.');return;}
+  const isFirstNoteForSubject=!hasNoteForSubject(subject);
+  state.notes.unshift({id:Date.now(),title,subject,body,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})});
+  // Record exactly ONE attendance day for this note
+  recordAttendanceForNote(subject, title);
+  clearNoteForm();renderNotes();updateDashboard();
+  // Refresh tests and attendance since a new note may unlock them
+  buildTestList();
+  buildAttendance();
+  addActivity(`Saved note: "${title}" (${subject})`,'#3b9eff');
+  if(isFirstNoteForSubject){
+    showToast(`🎉 ${subject} test & attendance unlocked!`,'var(--accent2)');
+  } else {
+    showToast(`📅 Attendance marked Present for ${subject}!`,'var(--accent)');
+  }
+}
+function clearNoteForm(){
+  document.getElementById('noteTitle').value='';
+  document.getElementById('noteSubject').value='';
+  document.getElementById('noteBody').value='';
+}
+function deleteNote(id){
+  state.notes=state.notes.filter(n=>n.id!==id);renderNotes();updateDashboard();
+}
+function renderNotes(){
+  const grid=document.getElementById('notesGrid');
+  const filtered=state.selectedSubsForNotes==='All'?state.notes:state.notes.filter(n=>n.subject===state.selectedSubsForNotes);
+  if(!filtered.length){grid.innerHTML='<div style="color:var(--muted);font-size:13px;padding:20px 0;">No notes for this subject yet.</div>';return;}
+  grid.innerHTML=filtered.map(n=>`
+    <div class="note-card">
+      <span class="nc-subject" style="background:${SCOL[n.subject]||'var(--accent)'}20;color:${SCOL[n.subject]||'var(--accent)'}">${n.subject}</span>
+      <div class="nc-title">${esc(n.title)}</div>
+      <div class="nc-preview">${esc(n.body)}</div>
+      <div class="nc-meta">
+        <span>📅 ${n.date}</span>
+        <button class="nc-del" onclick="deleteNote(${n.id});event.stopPropagation()">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ══ EXTENDED AI KNOWLEDGE BASE ══
+const AI_EXTRA = [
+  {q:["photosynthesis","plants make food","chlorophyll","carbon dioxide","sunlight food"],
+   a:`<b>Photosynthesis 🌿</b><br><br>📌 Process by which green plants make their own food using sunlight.<br><br>🧪 <b>Equation:</b><br><span style="font-family:monospace;background:rgba(59,158,255,.1);padding:4px 8px;border-radius:6px;display:inline-block;margin:4px 0">6CO₂ + 6H₂O + Light → C₆H₁₂O₆ + 6O₂</span><br><br>🔬 <b>Two stages:</b><br>1. <b>Light Reaction</b> (Thylakoid) — captures sunlight, splits water, releases O₂<br>2. <b>Calvin Cycle</b> (Stroma) — uses CO₂ to make glucose<br><br>✅ <b>Needed:</b> Sunlight · Water · CO₂ · Chlorophyll<br>✅ <b>Produced:</b> Glucose (food) + Oxygen`},
+  {q:["newton","3rd","third","action reaction","law of motion","laws of motion"],
+   a:`<b>Newton's Third Law ⚡</b><br><br>📌 <i>"For every action, there is an equal and opposite reaction."</i><br><br>🔬 <b>Examples:</b><br>• Rocket expels gas downward → rocket moves upward 🚀<br>• You push a wall → wall pushes you back<br>• Gun fires bullet → gun recoils backward<br><br>🧮 <b>Formula:</b> <span style="font-family:monospace;background:rgba(59,158,255,.1);padding:4px 8px;border-radius:6px">F_AB = −F_BA</span><br><br>⚠️ Both forces are equal in magnitude, opposite in direction, and act on <i>different</i> bodies.`},
+  {q:["quadratic","quadratic equation","ax2","solve equation","discriminant","roots"],
+   a:`<b>Quadratic Equations 📐</b><br><br>Standard form: <span style="font-family:monospace;background:rgba(59,158,255,.1);padding:4px 8px;border-radius:6px">ax² + bx + c = 0</span><br><br><b>Method 1 — Quadratic Formula:</b><br><span style="font-family:monospace;background:rgba(0,229,195,.08);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0">x = (−b ± √(b²−4ac)) / 2a</span><br><br><b>Method 2 — Factoring:</b><br>x² + 5x + 6 = 0 → (x+2)(x+3) = 0 → x = −2 or −3<br><br><b>Discriminant (D = b²−4ac):</b><br>• D > 0 → two real roots<br>• D = 0 → one real root<br>• D < 0 → no real roots`},
+  {q:["speed","velocity","difference between speed","scalar vector"],
+   a:`<b>Speed vs Velocity 🏃</b><br><br><table style="border-collapse:collapse;font-size:12px;width:100%"><tr style="background:rgba(59,158,255,.1)"><th style="padding:6px 10px;text-align:left;border:1px solid rgba(99,179,255,.2)"></th><th style="padding:6px 10px;border:1px solid rgba(99,179,255,.2)">Speed</th><th style="padding:6px 10px;border:1px solid rgba(99,179,255,.2)">Velocity</th></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Type</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Scalar</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Vector</td></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Direction</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">No</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Yes</td></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Formula</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">d / t</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">displacement / t</td></tr></table><br>💡 A car going in a circle at constant speed has <i>changing velocity</i> (direction changes)!`},
+  {q:["french revolution","1789","revolution","bastille","storming","napoleon","robespierre"],
+   a:`<b>French Revolution 🏛️ (1789–1799)</b><br><br>📌 <b>Causes:</b><br>• Financial crisis & heavy taxes on commoners<br>• Inequality between 3 Estates (clergy, nobility, common people)<br>• Enlightenment ideas of liberty & equality<br>• Bread shortages and famine<br><br>📅 <b>Key Events:</b><br>• <b>1789</b> — Storming of the Bastille (July 14)<br>• <b>1792</b> — Monarchy abolished<br>• <b>1793–94</b> — Reign of Terror under Robespierre<br>• <b>1799</b> — Napoleon Bonaparte takes power<br><br>🌍 <b>Impact:</b> Spread democracy, nationalism, and human rights across Europe`},
+  {q:["machine learning","artificial intelligence","ai","deep learning","neural network","ml"],
+   a:`<b>Machine Learning 🤖</b><br><br>📌 AI where computers <i>learn from data</i> without being explicitly programmed.<br><br>🔬 <b>3 Types:</b><br>1. <b>Supervised</b> — learns from labelled data (spam detection, image recognition)<br>2. <b>Unsupervised</b> — finds hidden patterns (clustering, recommendation)<br>3. <b>Reinforcement</b> — learns by reward & trial (games, robotics)<br><br>🛠️ <b>Real examples:</b> Netflix recommendations · Voice assistants · Self-driving cars<br><br>🧮 Core idea: Find function f(x) that maps input → output by minimising error`},
+  {q:["ohm","ohm's law","resistance","voltage","current","v=ir"],
+   a:`<b>Ohm's Law ⚡</b><br><br>📌 At constant temperature, current (I) is proportional to voltage (V).<br><br>🧮 <b>Formula:</b><br><span style="font-family:monospace;background:rgba(59,158,255,.1);padding:6px 12px;border-radius:6px;display:inline-block;font-size:15px;margin:4px 0"><b>V = I × R</b></span><br><br>• <b>V</b> = Voltage (Volts)<br>• <b>I</b> = Current (Amperes)<br>• <b>R</b> = Resistance (Ohms Ω)<br><br>🔺 <b>Triangle trick:</b> V = IR · I = V/R · R = V/I<br><br>🔌 <b>Example:</b> V=12V, R=4Ω → I = 12/4 = <b>3A</b>`},
+  {q:["dna","replication","dna replication","helicase","polymerase","chromosome","genetic"],
+   a:`<b>DNA Replication 🧬</b><br><br>📌 DNA copies itself before cell division.<br><br>🔬 <b>Steps:</b><br>1. <b>Initiation</b> — Helicase unwinds double helix at origin<br>2. <b>Elongation</b> — DNA Polymerase adds complementary nucleotides (5'→3')<br>3. <b>Termination</b> — Two identical DNA molecules formed<br><br>🔑 <b>Key enzymes:</b><br>• <b>Helicase</b> — unwinds DNA<br>• <b>DNA Polymerase</b> — builds new strand<br>• <b>Ligase</b> — joins Okazaki fragments<br><br>📌 Base pairing rule: A–T · G–C (Chargaff's Rule)`},
+  {q:["vaccine","immunity","antibody","immune system","how vaccine"],
+   a:`<b>How Vaccines Work 💉</b><br><br>📌 Vaccines train the immune system to fight a disease without getting sick.<br><br>🔬 <b>Process:</b><br>1. Vaccine introduces harmless antigen (part of pathogen)<br>2. Immune system produces <b>antibodies</b><br>3. <b>Memory cells</b> are created<br>4. Future infection → immune system recognises & destroys it fast!<br><br>🧬 <b>Types:</b><br>• Live attenuated (weakened virus) — MMR vaccine<br>• mRNA vaccines — COVID-19<br>• Inactivated — Flu, Polio<br>• Subunit — Hepatitis B`},
+  {q:["mitosis","meiosis","cell division","pmat","prophase","metaphase","anaphase","telophase"],
+   a:`<b>Mitosis vs Meiosis 🔬</b><br><br><table style="border-collapse:collapse;font-size:12px;width:100%"><tr style="background:rgba(59,158,255,.1)"><th style="padding:6px 10px;text-align:left;border:1px solid rgba(99,179,255,.2)"></th><th style="padding:6px 10px;border:1px solid rgba(99,179,255,.2)">Mitosis</th><th style="padding:6px 10px;border:1px solid rgba(99,179,255,.2)">Meiosis</th></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Divisions</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">1</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">2</td></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Cells made</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">2 (diploid)</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">4 (haploid)</td></tr><tr><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Purpose</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Growth & repair</td><td style="padding:6px 10px;border:1px solid rgba(99,179,255,.1)">Reproduction</td></tr></table><br>🧠 <b>Memory trick for Mitosis phases:</b> <b>PMAT</b> — <i>Please Meet A Teacher</i><br>Prophase → Metaphase → Anaphase → Telophase → Cytokinesis`},
+  {q:["pythagorean","pythagoras","hypotenuse","right triangle","a2+b2"],
+   a:`<b>Pythagorean Theorem 📐</b><br><br>📌 In a right-angled triangle:<br><span style="font-family:monospace;background:rgba(59,158,255,.1);padding:6px 12px;border-radius:6px;display:inline-block;font-size:15px;margin:4px 0"><b>a² + b² = c²</b></span><br><br>• <b>a, b</b> = the two shorter sides (legs)<br>• <b>c</b> = the longest side (hypotenuse, opposite the right angle)<br><br>🔢 <b>Example:</b> a=3, b=4 → c = √(9+16) = √25 = <b>5</b><br><br>🔺 Common Pythagorean triples: 3-4-5 · 5-12-13 · 8-15-17`},
+  {q:["periodic table","element","atomic number","proton","electron","neutron","atom","molecule"],
+   a:`<b>Atoms & the Periodic Table ⚗️</b><br><br>📌 <b>Atom structure:</b><br>• <b>Protons</b> (+) — nucleus, determines element<br>• <b>Neutrons</b> (neutral) — nucleus, determines isotope<br>• <b>Electrons</b> (−) — orbit nucleus in shells<br><br>🔬 <b>Atomic number</b> = number of protons<br><b>Mass number</b> = protons + neutrons<br><br>📊 <b>Periodic Table:</b><br>• Arranged by atomic number (left → right)<br>• Groups (columns) share chemical properties<br>• Periods (rows) = number of electron shells<br><br>💡 Metals (left) · Non-metals (right) · Metalloids (staircase)`},
+  {q:["gravity","gravitation","free fall","g force","9.8","gravitational force","weight"],
+   a:`<b>Gravity & Gravitation 🌍</b><br><br>📌 Newton's Law of Gravitation:<br><span style="font-family:monospace;background:rgba(59,158,255,.1);padding:6px 10px;border-radius:6px;display:inline-block;margin:4px 0">F = G × (m₁ × m₂) / r²</span><br><br>• <b>G</b> = 6.674 × 10⁻¹¹ N·m²/kg² (gravitational constant)<br>• <b>g on Earth</b> = 9.8 m/s² (acceleration due to gravity)<br><br>⚖️ <b>Weight vs Mass:</b><br>• Mass = amount of matter (kg) — constant everywhere<br>• Weight = mass × g (N) — changes on Moon/Mars!<br><br>🍎 Free fall: all objects fall at same rate regardless of mass`},
+  {q:["photon","light","wave","electromagnetic","spectrum","wavelength","frequency","infrared","ultraviolet"],
+   a:`<b>Light & Electromagnetic Spectrum 🌈</b><br><br>📌 Light is an electromagnetic wave that travels at <b>3 × 10⁸ m/s</b>.<br><br>🌈 <b>EM Spectrum (low → high frequency):</b><br>Radio → Microwaves → Infrared → <b>Visible Light</b> → Ultraviolet → X-rays → Gamma rays<br><br>🔬 <b>Visible light colours (ROYGBIV):</b><br>Red · Orange · Yellow · Green · Blue · Indigo · Violet<br><br>🧮 <b>Formula:</b> c = f × λ<br>• c = speed of light<br>• f = frequency (Hz)<br>• λ = wavelength (m)`},
+  {q:["trigonometry","sin","cos","tan","sine","cosine","tangent","sohcahtoa"],
+   a:`<b>Trigonometry 📐</b><br><br>📌 <b>SOH-CAH-TOA</b> (right-angled triangles):<br><br><span style="font-family:monospace;background:rgba(59,158,255,.1);padding:6px 10px;border-radius:6px;display:block;margin:4px 0">sin θ = Opposite / Hypotenuse<br>cos θ = Adjacent / Hypotenuse<br>tan θ = Opposite / Adjacent</span><br><br>📊 <b>Key values:</b><br>• sin 30° = 0.5 · cos 60° = 0.5 · tan 45° = 1<br>• sin 90° = 1 · cos 0° = 1<br><br>💡 <b>Memory trick:</b> <b>S</b>ome <b>O</b>ld <b>H</b>orse <b>C</b>aught <b>A</b> <b>H</b>are <b>T</b>urning <b>O</b>ver <b>A</b>pples`},
+  {q:["water cycle","evaporation","condensation","precipitation","rain","hydrological"],
+   a:`<b>The Water Cycle 💧</b><br><br>📌 Continuous movement of water through the environment.<br><br>🔄 <b>Stages:</b><br>1. <b>Evaporation</b> — heat turns water into vapour (oceans, lakes)<br>2. <b>Transpiration</b> — plants release water vapour<br>3. <b>Condensation</b> — vapour cools, forms clouds<br>4. <b>Precipitation</b> — water falls as rain/snow/hail<br>5. <b>Collection</b> — water collects in oceans/rivers/groundwater<br><br>☀️ Energy for the cycle comes from the Sun!`},
+  {q:["democracy","government","parliament","constitution","fundamental rights","india"],
+   a:`<b>Democracy & Indian Government 🇮🇳</b><br><br>📌 India is the world's largest <b>Parliamentary Democracy</b>.<br><br>🏛️ <b>Three branches:</b><br>• <b>Legislature</b> — Parliament (Lok Sabha + Rajya Sabha) — makes laws<br>• <b>Executive</b> — President, PM, Cabinet — implements laws<br>• <b>Judiciary</b> — Supreme Court, High Courts — interprets laws<br><br>📜 <b>Fundamental Rights (Part III):</b><br>Right to Equality · Freedom · Against Exploitation · Religion · Education & Culture · Constitutional Remedies<br><br>📅 Constitution adopted: <b>26 January 1950</b>`},
+  {q:["acid","base","ph","neutral","alkali","litmus","indicator","acidic","basic"],
+   a:`<b>Acids, Bases & pH ⚗️</b><br><br>📊 <b>pH Scale (0–14):</b><br>• 0–6 → Acid (lemon juice pH 2, vinegar pH 3)<br>• 7 → Neutral (pure water)<br>• 8–14 → Base/Alkali (baking soda pH 9, bleach pH 12)<br><br>🔬 <b>Indicators:</b><br>• Litmus — red in acid, blue in base<br>• Universal indicator — full colour range<br>• Phenolphthalein — colourless in acid, pink in base<br><br>⚗️ Acid + Base → Salt + Water (Neutralisation)`},
+  {q:["area","perimeter","volume","circle","rectangle","triangle","cube","cylinder","formula"],
+   a:`<b>Area, Perimeter & Volume Formulas 📐</b><br><br><b>2D Shapes:</b><br>• Rectangle: Area = l×b · Perimeter = 2(l+b)<br>• Triangle: Area = ½×b×h · Perimeter = a+b+c<br>• Circle: Area = πr² · Circumference = 2πr<br><br><b>3D Shapes:</b><br>• Cube: Volume = a³ · Surface area = 6a²<br>• Cuboid: Volume = l×b×h<br>• Cylinder: Volume = πr²h · CSA = 2πrh<br>• Sphere: Volume = (4/3)πr³<br><br>📌 π ≈ 3.14159 or 22/7`},
+];
+
+// ══ AI TUTOR ══
+function askSuggested(el){
+  // Strip emoji and trim cleanly before setting input value
+  const raw=el.dataset.q||el.textContent;
+  document.getElementById('aiInput').value=raw.trim();
+  sendAI();
+}
+
+function appendAIMsg(role,html){
+  const chat=document.getElementById('aiChat');
+  const div=document.createElement('div');
+  div.className=`ai-msg ${role} anim`;
+  div.innerHTML=`<div class="ai-avatar ${role}">${role==='bot'?'🤖':'👤'}</div><div class="ai-bubble">${html}</div>`;
+  chat.appendChild(div);
+  // Reliable scroll — use requestAnimationFrame after DOM paint
+  requestAnimationFrame(()=>{ chat.scrollTop=chat.scrollHeight; });
+  return div;
+}
+
+function sendAI(){
+  const inp=document.getElementById('aiInput');
+  const q=inp.value.trim();
+  if(!q)return;
+  inp.value='';
+  inp.focus();
+
+  // Add user message
+  appendAIMsg('user', esc(q));
+
+  // Add typing indicator as a real DOM node (not innerHTML +=)
+  const chat=document.getElementById('aiChat');
+  const typingDiv=document.createElement('div');
+  typingDiv.className='ai-msg bot anim';
+  typingDiv.id='typingMsg';
+  typingDiv.innerHTML=`<div class="ai-avatar bot">🤖</div><div class="ai-bubble"><div class="ai-typing"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(typingDiv);
+  requestAnimationFrame(()=>{ chat.scrollTop=chat.scrollHeight; });
+
+  // Simulate AI thinking delay
+  const delay=900+Math.random()*600;
+  setTimeout(()=>{
+    const ans=getAIAnswer(q);
+    // Remove typing indicator safely
+    const tm=document.getElementById('typingMsg');
+    if(tm) tm.remove();
+    appendAIMsg('bot', ans);
+    addActivity(`Asked AI: "${q.slice(0,42)}…"`, '#00e5c3');
+  }, delay);
+}
+
+function getAIAnswer(q){
+  const ql=q.toLowerCase()
+    .replace(/[^\w\s]/g,' ')   // strip punctuation
+    .replace(/\s+/g,' ')
+    .trim();
+
+  // Search extended AI_EXTRA first (more detailed)
+  for(const entry of AI_EXTRA){
+    if(entry.q.some(kw=>ql.includes(kw))){
+      return entry.a;
+    }
+  }
+  // Then fall back to original AI_DB
+  for(const entry of AI_DB){
+    if(entry.q.some(kw=>ql.includes(kw))){
+      return entry.a.replace(/\n/g,'<br>');
+    }
+  }
+
+  // Smart subject-aware fallback
+  const subjectHints={
+    maths:['equation','number','calculate','sum','product','prime','angle','geometry','algebra','formula','proof','digit','fraction','decimal','ratio','percentage','statistics','probability','matrix'],
+    physics:['force','energy','power','motion','wave','sound','optics','electric','magnetic','momentum','pressure','density','circuit','lens','mirror'],
+    chemistry:['element','compound','reaction','bond','ion','molecule','acid','base','salt','solution','oxidation','reduction','periodic'],
+    biology:['cell','organ','tissue','evolution','ecosystem','food chain','organism','bacteria','virus','reproduction','heredity'],
+    history:['war','emperor','civilization','dynasty','movement','independence','treaty','battle','king','queen','century','ancient'],
+    geography:['climate','continent','country','ocean','river','mountain','desert','population','latitude','longitude','map'],
+    english:['grammar','tense','verb','noun','adjective','sentence','paragraph','story','poetry','prose']
+  };
+
+  let detectedSubject='';
+  for(const[sub,words] of Object.entries(subjectHints)){
+    if(words.some(w=>ql.includes(w))){ detectedSubject=sub; break; }
+  }
+
+  // Also check if question matches student's enrolled subjects
+  const enrolled=state.subjects||[];
+  const enrolledLower=enrolled.map(s=>s.toLowerCase());
+  const subMatch=enrolledLower.find(s=>ql.includes(s));
+
+  const topicGuess=q.length>6?`<b>"${esc(q)}"</b>`:'your question';
+
+  if(detectedSubject||subMatch){
+    const sub=detectedSubject||subMatch;
+    return `<b>Great question about ${sub.charAt(0).toUpperCase()+sub.slice(1)}! 🧠</b><br><br>
+Here's how to approach <b>${esc(q)}</b>:<br><br>
+📌 <b>Step 1 — Identify the concept:</b> Break the question into smaller parts. What is the core idea being asked?<br><br>
+📌 <b>Step 2 — Recall definitions:</b> Write down any formulas, definitions, or key terms related to ${sub}.<br><br>
+📌 <b>Step 3 — Apply & solve:</b> Use your notes and examples to work through the problem step by step.<br><br>
+💡 <b>Tip:</b> Check your saved <b>${sub.charAt(0).toUpperCase()+sub.slice(1)} notes</b> — you may have already written about this topic!<br><br>
+📚 Try asking me a more specific question like: <i>"Explain the formula for..."</i> or <i>"What is the definition of..."</i> and I'll give you a detailed answer. 🌟`;
+  }
+
+  return `<b>I'm here to help! 🤖</b><br><br>
+You asked: ${topicGuess}<br><br>
+I didn't find a specific answer for that exact phrasing, but here's what you can do:<br><br>
+💬 Try rephrasing — for example:<br>
+&nbsp;&nbsp;• "Explain <i>[topic]</i>"<br>
+&nbsp;&nbsp;• "What is <i>[concept]</i>?"<br>
+&nbsp;&nbsp;• "How does <i>[process]</i> work?"<br><br>
+📚 <b>Topics I know well:</b> Newton's Laws · Photosynthesis · Ohm's Law · Quadratic Equations · DNA · French Revolution · Pythagorean Theorem · Periodic Table · Trigonometry · Water Cycle · Acids & Bases · and more!<br><br>
+Keep asking — every question makes you smarter! 🌟`;
+}
+
+// ══ TESTS ══
+function hasNoteForSubject(subject){
+  return state.notes.some(n=>n.subject===subject);
+}
+
+function buildTestList(){
+  const c=document.getElementById('testList');
+  const subjects=state.subjects.filter(s=>TEST_BANK[s]);
+  if(!subjects.length){c.innerHTML='<div style="color:var(--muted);font-size:13px">No tests available for your subjects.</div>';return;}
+  const icons={Maths:'📐',Science:'🔬',Physics:'⚡',English:'📖',Hindi:'🗣️',Chemistry:'🧪',Biology:'🌿',Computer:'💻'};
+
+  const hasAnyNote=subjects.some(s=>hasNoteForSubject(s));
+  let html='';
+
+  if(!hasAnyNote){
+    html+=`<div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:20px 22px;margin-bottom:18px;display:flex;align-items:flex-start;gap:14px">
+      <span style="font-size:28px;flex-shrink:0">📝</span>
+      <div>
+        <div style="font-family:var(--fh);font-size:15px;font-weight:700;color:var(--warn);margin-bottom:5px">Write Notes First!</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6">You need to save at least one note for a subject before you can take its test. Go to <b style="color:var(--accent)">My Notes</b>, write your study notes, then come back here to unlock the test paper.</div>
+        <button class="btn sm" style="margin-top:12px" onclick="nav('notes',document.querySelector('[onclick*=notes]'))">Go to Notes →</button>
+      </div>
+    </div>`;
+  }
+
+  html+=subjects.map(s=>{
+    const done=state.results.find(r=>r.subject===s);
+    const unlocked=hasNoteForSubject(s);
+    const noteCount=state.notes.filter(n=>n.subject===s).length;
+    if(unlocked){
+      return `<div class="test-item" onclick="startExam('${s}')">
+        <div class="ti-icon">${icons[s]||'📋'}</div>
+        <div class="ti-info">
+          <div class="ti-title">${s} Test Paper</div>
+          <div class="ti-meta">10 Questions · 20 Minutes · Multiple Choice &nbsp;·&nbsp; <span style="color:var(--accent2)">📝 ${noteCount} note${noteCount>1?'s':''} saved ✅</span></div>
+        </div>
+        <div class="ti-badge ${done?'done':'new'}">${done?'✅ Retake':'🆕 Start'}</div>
+      </div>`;
+    } else {
+      return `<div class="test-item" style="opacity:.55;cursor:not-allowed" onclick="alert('⚠️ Please write at least one note for ${s} to unlock this test!')">
+        <div class="ti-icon">🔒</div>
+        <div class="ti-info">
+          <div class="ti-title" style="color:var(--muted)">${s} Test Paper</div>
+          <div class="ti-meta" style="color:var(--warn)">⚠️ Write at least 1 note for ${s} to unlock this test</div>
+        </div>
+        <div class="ti-badge" style="background:rgba(122,143,184,.08);border-color:rgba(122,143,184,.18);color:var(--muted)">🔒 Locked</div>
+      </div>`;
+    }
+  }).join('');
+
+  c.innerHTML=html;
+}
+function startExam(subject){
+  state.currentExam=subject;state.examAnswers={};
+  document.getElementById('testListView').classList.add('hidden');
+  document.getElementById('examView').classList.remove('hidden');
+  document.getElementById('examTitle').textContent=`${subject} — Test Paper`;
+  document.getElementById('examMeta').textContent='10 Questions · 20:00 Minutes';
+
+  const qs=TEST_BANK[subject]||TEST_BANK.Maths;
+  const qc=document.getElementById('questionsContainer');
+  qc.innerHTML=qs.map((q,i)=>`
+    <div class="q-card">
+      <div class="q-num">Question ${i+1} of ${qs.length}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="q-options">
+        ${q.opts.map((o,j)=>`<div class="q-opt" id="q${i}o${j}" onclick="selectOpt(${i},${j})">
+          <input type="radio" name="q${i}" value="${j}"/> ${o}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  state.examTimeLeft=1200;
+  if(state.examTimer)clearInterval(state.examTimer);
+  state.examTimer=setInterval(()=>{
+    state.examTimeLeft--;
+    const m=Math.floor(state.examTimeLeft/60).toString().padStart(2,'0');
+    const s=(state.examTimeLeft%60).toString().padStart(2,'0');
+    document.getElementById('examTimer').textContent=`${m}:${s}`;
+    if(state.examTimeLeft<=0){clearInterval(state.examTimer);submitExam();}
+  },1000);
+}
+function selectOpt(qi,oi){
+  const qs=TEST_BANK[state.currentExam];
+  for(let j=0;j<qs[qi].opts.length;j++) document.getElementById(`q${qi}o${j}`)?.classList.remove('selected');
+  document.getElementById(`q${qi}o${oi}`)?.classList.add('selected');
+  state.examAnswers[qi]=oi;
+}
+function cancelExam(){
+  clearInterval(state.examTimer);
+  document.getElementById('examView').classList.add('hidden');
+  document.getElementById('testListView').classList.remove('hidden');
+}
+function submitExam(){
+  clearInterval(state.examTimer);
+  const qs=TEST_BANK[state.currentExam];
+  let score=0;
+  qs.forEach((q,i)=>{if(state.examAnswers[i]===q.ans)score++;});
+  const pct=Math.round(score/qs.length*100);
+  const grade=pct>=90?'A+':pct>=80?'A':pct>=70?'B+':pct>=60?'B':pct>=50?'C':'F';
+  state.results.unshift({subject:state.currentExam,score,total:qs.length,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),grade,pct});
+  addActivity(`Completed ${state.currentExam} test — ${score}/${qs.length} (${grade})`,'#a855f7');
+  document.getElementById('examView').classList.add('hidden');
+  document.getElementById('testListView').classList.remove('hidden');
+  buildTestList();
+  nav('results',document.querySelector('[onclick*="results"]'));
+}
+
+// ══ TOAST ══
+function showToast(msg,color){
+  const t=document.createElement('div');
+  t.style.cssText=`position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid ${color||'var(--accent)'};color:var(--text);padding:12px 22px;border-radius:100px;font-size:13px;font-weight:500;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.4);animation:up .3s ease both;white-space:nowrap`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ══ RESULTS ══
+function buildResults(){
+  const c=document.getElementById('resultContent');
+
+  // Gate: show locked state if no notes at all
+  const subjectsWithNotes=state.subjects.filter(s=>hasNoteForSubject(s));
+  if(subjectsWithNotes.length===0){
+    c.innerHTML=`<div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:28px 24px;display:flex;align-items:flex-start;gap:16px">
+      <span style="font-size:32px;flex-shrink:0">🏆</span>
+      <div>
+        <div style="font-family:var(--fh);font-size:16px;font-weight:700;color:var(--warn);margin-bottom:6px">Results Locked</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.7">Your test results will appear here after you:<br>
+        <b style="color:var(--text)">1.</b> Write and save notes for a subject in <b style="color:var(--accent)">My Notes</b><br>
+        <b style="color:var(--text)">2.</b> Take the test for that subject in <b style="color:var(--accent)">Test Papers</b></div>
+        <button class="btn sm" style="margin-top:14px" onclick="nav('notes',document.querySelector('[onclick*=notes]'))">Go to Notes →</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  if(!state.results.length){
+    c.innerHTML=`<div style="background:rgba(59,158,255,.06);border:1px solid rgba(59,158,255,.2);border-radius:14px;padding:24px;display:flex;align-items:flex-start;gap:14px">
+      <span style="font-size:28px;flex-shrink:0">📋</span>
+      <div>
+        <div style="font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:5px">Notes Saved — Now Take a Test!</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.6">Great work saving your notes! Your results will appear here after you complete a test. Head to <b style="color:var(--accent)">Test Papers</b> to start.</div>
+        <button class="btn sm" style="margin-top:12px" onclick="nav('tests',document.querySelector('[onclick*=tests]'))">Go to Tests →</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  const avg=Math.round(state.results.reduce((a,r)=>a+(r.score/r.total*100),0)/state.results.length);
+  const gradeCol={'A+':'#22c55e','A':'#3b9eff','B+':'#00e5c3','B':'#f59e0b','C':'#f97316','F':'#ff5e7a'};
+  const best=state.results.reduce((a,b)=>a.score/a.total>b.score/b.total?a:b);
+
+  c.innerHTML=`
+  <div class="g3 mb16">
+    <div class="stat-card ac"><div class="sc-icon">📊</div><div class="sc-val">${avg}%</div><div class="sc-lab">Average Score</div></div>
+    <div class="stat-card a2"><div class="sc-icon">🏆</div><div class="sc-val">${best.grade}</div><div class="sc-lab">Best Grade (${best.subject})</div></div>
+    <div class="stat-card a3"><div class="sc-icon">📋</div><div class="sc-val">${state.results.length}</div><div class="sc-lab">Tests Taken</div></div>
+  </div>
+
+  <div class="card mb16">
+    <div class="card-title">📋 All Test Results</div>
+    <table class="result-table">
+      <thead><tr><th>Subject</th><th>Score</th><th>Percentage</th><th>Grade</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        ${state.results.map(r=>{const p=Math.round(r.score/r.total*100);return`
+        <tr>
+          <td><b>${r.subject}</b></td>
+          <td>${r.score}/${r.total}</td>
+          <td><div style="display:flex;align-items:center;gap:8px"><div style="flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden"><div style="height:100%;width:${p}%;background:${gradeCol[r.grade]||'var(--accent)'};border-radius:3px"></div></div>${p}%</div></td>
+          <td><span style="font-family:var(--fh);font-size:15px;font-weight:800;color:${gradeCol[r.grade]||'var(--accent)'}">${r.grade}</span></td>
+          <td style="color:var(--muted)">${r.date}</td>
+          <td><span class="pill ${p>=40?'pass':'fail'}">${p>=40?'Pass':'Fail'}</span></td>
+        </tr>`}).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="parent-card">
+    <h3>📱 Parent Report Card</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">This report is shared with your parent / guardian's registered phone number.</p>
+    <div style="background:rgba(13,18,32,.6);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:13px">
+      <div style="font-family:var(--fh);font-size:15px;font-weight:700;margin-bottom:12px">📊 EdTech AI — Student Report</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div style="color:var(--muted)">Student: <span style="color:var(--text);font-weight:600">${state.studentName}</span></div>
+        <div style="color:var(--muted)">Class: <span style="color:var(--text);font-weight:600">${state.studentClass}</span></div>
+        <div style="color:var(--muted)">Average: <span style="color:var(--accent2);font-weight:700">${avg}%</span></div>
+        <div style="color:var(--muted)">Tests Taken: <span style="color:var(--text);font-weight:600">${state.results.length}</span></div>
+      </div>
+      ${state.results.slice(0,3).map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid rgba(99,179,255,.07);color:var(--muted)"><span>${r.subject}</span><span style="color:${gradeCol[r.grade]||'var(--accent)'};font-weight:700">${r.score}/${r.total} (${r.grade})</span></div>`).join('')}
+    </div>
+    <button class="btn sm success" style="margin-top:14px" onclick="alert('📱 Report sent to parent via SMS & email!')">📤 Send Report to Parent</button>
+  </div>`;
+}
+
+// ══ ATTENDANCE ══
+function buildAttendance(){
+  const c=document.getElementById('attContainer');
+  const subjectColors={Maths:'#3b9eff',Science:'#00e5c3',Physics:'#ec4899',English:'#a855f7',Hindi:'#f59e0b',Chemistry:'#22c55e',Biology:'#06b6d4',Computer:'#f97316'};
+
+  const subjectsWithNotes=state.subjects.filter(s=>hasNoteForSubject(s));
+  const subjectsLocked=state.subjects.filter(s=>!hasNoteForSubject(s));
+
+  if(subjectsWithNotes.length===0){
+    c.innerHTML=`<div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:28px 24px;display:flex;align-items:flex-start;gap:16px">
+      <span style="font-size:32px;flex-shrink:0">📅</span>
+      <div>
+        <div style="font-family:var(--fh);font-size:16px;font-weight:700;color:var(--warn);margin-bottom:6px">No Attendance Yet</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.8">Attendance is recorded <b style="color:var(--text)">automatically</b> every time you save a note for a subject.<br>Each note you write = <b style="color:var(--accent2)">1 Present day</b> marked for that subject.<br><br>Go to <b style="color:var(--accent)">My Notes</b>, save your first note, and your attendance will appear here instantly.</div>
+        <button class="btn sm" style="margin-top:14px" onclick="nav('notes',document.querySelector('[onclick*=notes]'))">Go to Notes →</button>
+      </div>
+    </div>`;
+    return;
+  }
+
+  let html='';
+
+  // Summary card at top
+  const totalDays=subjectsWithNotes.reduce((a,s)=>(state.attendance[s]||[]).length+a,0);
+  html+=`<div style="background:linear-gradient(135deg,rgba(59,158,255,.08),rgba(0,229,195,.06));border:1px solid rgba(59,158,255,.2);border-radius:14px;padding:18px 22px;margin-bottom:20px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+    <div style="text-align:center;min-width:70px">
+      <div style="font-family:var(--fh);font-size:30px;font-weight:800;color:var(--accent2)">${totalDays}</div>
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em">Total Days<br>Present</div>
+    </div>
+    <div style="width:1px;height:44px;background:var(--border)"></div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7;flex:1">
+      📝 <b style="color:var(--text)">How it works:</b> Every note you save marks you <b style="color:var(--success)">Present</b> for that subject on that day.<br>
+      Save more notes to build your attendance record!
+    </div>
+  </div>`;
+
+  // Locked subjects banner
+  if(subjectsLocked.length>0){
+    html+=`<div style="background:rgba(122,143,184,.06);border:1px solid rgba(122,143,184,.15);border-radius:12px;padding:12px 18px;margin-bottom:16px;font-size:13px;display:flex;align-items:center;gap:10px">
+      <span>🔒</span>
+      <span style="color:var(--muted)">Attendance for <b style="color:var(--text)">${subjectsLocked.join(', ')}</b> will appear once you save notes for those subjects.</span>
+    </div>`;
+  }
+
+  // Per-subject attendance rows
+  html+=subjectsWithNotes.map(sub=>{
+    const days=state.attendance[sub]||[];
+    const col=subjectColors[sub]||'var(--accent)';
+    const total=days.length;
+    return `<div class="att-subject-row">
+      <div class="att-top">
+        <div class="att-name" style="color:${col}">
+          <span style="width:10px;height:10px;border-radius:3px;background:${col};display:inline-block"></span>
+          ${sub}
+          <span style="font-size:10px;padding:2px 8px;border-radius:100px;background:rgba(34,197,94,.12);color:var(--success);font-family:var(--fh);border:1px solid rgba(34,197,94,.2)">✅ ${total} day${total>1?'s':''} present</span>
+        </div>
+        <div style="text-align:right">
+          <div class="att-pct" style="color:var(--success)">${total} / ${total}</div>
+          <div style="font-size:11px;color:var(--muted)">100% present</div>
+        </div>
+      </div>
+      <div class="att-bar-bg"><div class="att-bar" style="width:100%;background:linear-gradient(90deg,${col},${col}aa)"></div></div>
+      <div class="att-days" style="margin-top:12px">
+        ${days.map(d=>`<div class="att-day p" title="Day ${d.dayNum} · ${d.date}&#10;Note: ${d.noteTitle}">${d.dayNum}</div>`).join('')}
+      </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)">
+        ${days.map(d=>`<div style="display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(99,179,255,.05)">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--success);flex-shrink:0"></span>
+          <span>Day ${d.dayNum} · ${d.date} · <span style="color:var(--text)">"${esc(d.noteTitle)}"</span></span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  c.innerHTML=html;
+}
+
+// ══ DASHBOARD UPDATE ══
+let activities=[];
+function addActivity(text,color){
+  activities.unshift({text,color,time:'Just now'});
+  if(activities.length>8)activities.pop();
+  updateDashboard();
+}
+function updateDashboard(){
+  document.getElementById('d-notes').textContent=state.notes.length;
+  document.getElementById('d-tests').textContent=state.results.length;
+  const avg=state.results.length?Math.round(state.results.reduce((a,r)=>a+(r.score/r.total*100),0)/state.results.length)+'%':'—';
+  document.getElementById('d-avg').textContent=avg;
+
+  // Attendance: count total present days from real note-based records only
+  const totalPresent=state.subjects.reduce((a,s)=>(state.attendance[s]||[]).length+a,0);
+  document.getElementById('d-att').textContent=totalPresent>0?totalPresent+' day'+(totalPresent>1?'s':''):'—';
+
+  const dn=document.getElementById('dashNotes');
+  if(state.notes.length){
+    dn.innerHTML=state.notes.slice(0,3).map(n=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(99,179,255,.06)"><span style="width:8px;height:8px;border-radius:50%;background:${SCOL[n.subject]||'var(--accent)'};flex-shrink:0"></span><div><div style="font-size:13px;font-weight:500">${esc(n.title)}</div><div style="font-size:11px;color:var(--muted)">${n.subject} · ${n.date}</div></div></div>`).join('')+`<a href="#" onclick="nav('notes',null)" style="font-size:12px;color:var(--accent);text-decoration:none;display:block;margin-top:8px">View all notes →</a>`;
+  } else {dn.innerHTML='<div style="font-size:13px;color:var(--muted)">No notes yet. <a href="#" onclick="nav(\'notes\',null)" style="color:var(--accent)">Add your first note →</a></div>';}
+
+  const da=document.getElementById('dashActivity');
+  if(!activities.length){da.innerHTML='<div style="font-size:13px;color:var(--muted)">No activity yet. Start by taking a test or adding notes!</div>';return;}
+  da.innerHTML=activities.map(a=>`<div class="activity-item"><div class="ai-dot" style="background:${a.color}"></div><div><div class="ai-txt">${esc(a.text)}</div><div class="ai-time">${a.time}</div></div></div>`).join('');
+}
+updateDashboard();
+</script>
+</body>
+</html>
